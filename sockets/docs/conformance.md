@@ -16,8 +16,7 @@ Status:
 
 Test files: `C` = `direct-sockets/test/conformance.test.ts`; `E` =
 `direct-sockets/e2e/bundle.e2e.ts` (the minified bundle in Chromium and WebKit);
-`S` = `server/test/spec-options.test.ts`; `O` = `server/test/overlay.test.ts`;
-`W` = `test/wire-compat.test.ts`.
+`S` = `server/test/spec-options.test.ts`; `O` = `server/test/overlay.test.ts`.
 
 ## Constructors and options
 
@@ -115,48 +114,6 @@ Test files: `C` = `direct-sockets/test/conformance.test.ts`; `E` =
 | `opened`, `closed` | enumerable getters on the prototype, no setter; assigning throws in strict mode; a getter on a foreign object throws TypeError | conforms | C, E |
 | `close`, `joinGroup`, `leaveGroup` | enumerable prototype methods; `length` 0, 1, 1 | conforms | C, E |
 | Globals | non-enumerable, writable, configurable; a browser's own are left alone | conforms | C, E |
-
-## What a page written for the old polyfill will notice
-
-Only pages that take the new script; pages carrying their own old copy are unaffected.
-
-1. **`close()` refuses while a reader or writer is held**, and before `opened`
-   resolves (InvalidStateError). A page that ignores that rejection now leaves the
-   socket open. End a socket by cancelling its reader and aborting (or closing)
-   its writer, or release them and call `close()`.
-2. **`closed` settles when both streams are done**, not when the helper's socket
-   closes. After the peer ends, `closed` waits until the page closes its writable.
-   A socket failure (reset, `NO_HELPER`, `NO_DAEMON`) still rejects it at once.
-3. **After the peer's FIN the writable still works** (half-close); before, Node
-   ended it.
-4. **Bad options throw at once** (TypeError) instead of failing `opened` later,
-   and some that used to work are refused: `localPort: 0`, `backlog: 0`, `ipv6Only`
-   with an address other than `::`, `dnsQueryType` on a bound UDP socket, a UDP
-   `localAddress` that is not an IP address.
-5. **Errors are DOMExceptions** with the spec's names (`NetworkError`,
-   `NotAllowedError`, `InvalidStateError`); before, the name was lost and was `Error`.
-   `.code` is unchanged for errors from the network or the helper.
-   InvalidStateError has no own `code` (its legacy numeric one, 11, shows).
-6. **Connected UDP**: messages read carry only `data`; writing `remoteAddress`,
-   `remotePort` or `dnsQueryType` is a TypeError and errors the writable.
-7. **Bound UDP**: `opened` has no `remoteAddress`/`remotePort` keys.
-8. **`joinedGroups`** is frozen; a second join of the same group is an
-   InvalidStateError (overlay mode said `EALREADY` before); leaving a group not
-   joined is an InvalidStateError.
-9. **Accepted sockets are `TCPSocket`s** and follow the same `close()` rules.
-10. **Globals are not enumerable**, and `MulticastController` is one more.
-11. **The helper**: connected UDP sockets outside overlay mode are no longer bound
-    to `127.0.0.1`; a source-specific join in overlay mode is refused even under a
-    permissive policy.
-
-## Wire compatibility
-
-The helper's RPC surface is unchanged; one option was added (`halfOpen`, sent by
-the new polyfill only). Pages already published carry the polyfill as it was at
-commit 5934266 (`test/fixtures/`). Tested against today's helper, in Node (W) and
-in Chromium and WebKit (E): TCP round trip; `close()` with both streams locked
-still closes (that old polyfill's behaviour, kept for it); refusals keep their
-`code` (`ECONNREFUSED`, `EPERM`); accept; UDP connected and bound.
 
 ## Web Platform Tests
 
