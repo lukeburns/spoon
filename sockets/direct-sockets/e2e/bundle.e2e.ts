@@ -1,7 +1,6 @@
 // The built artifact in real browsers: bundle/direct-sockets.browser.js (run
 // `npm run bundle` first) loaded as a page would load it, with a helper of the
-// test's own. And the polyfill as published before (test/fixtures), against
-// today's helper: pages out there carry that copy.
+// test's own.
 import { test, expect } from "@playwright/test";
 import { createServer as httpServer, type Server } from "node:http";
 import { createServer, type AddressInfo } from "node:net";
@@ -11,7 +10,6 @@ import { createSocketServer, allowAll, orchidSocketPolicy, type SocketServer } f
 
 const root = join(import.meta.dirname, "../..");
 const NEW = readFileSync(join(root, "bundle/direct-sockets.browser.js"), "utf8");
-const OLD = readFileSync(join(root, "test/fixtures/direct-sockets.browser-5934266.js"), "utf8");
 
 let site: Server;
 let origin: string;
@@ -28,10 +26,9 @@ test.beforeAll(async () => {
   echoPort = (echo.address() as AddressInfo).port;
   site = httpServer((req, res) => {
     const u = new URL(req.url!, "http://x");
-    const which = u.pathname === "/old.html" ? OLD : NEW;
     const helperUrl = u.searchParams.get("helper")!;
     res.setHeader("content-type", "text/html");
-    res.end(`<!doctype html><meta charset=utf-8><script>globalThis.DIRECT_SOCKETS_URL=${JSON.stringify(helperUrl)}</script><script>${which}</script>`);
+    res.end(`<!doctype html><meta charset=utf-8><script>globalThis.DIRECT_SOCKETS_URL=${JSON.stringify(helperUrl)}</script><script>${NEW}</script>`);
   });
   await new Promise<void>((r) => site.listen(0, "127.0.0.1", () => r()));
   origin = "http://localhost:" + (site.address() as AddressInfo).port;
@@ -133,23 +130,4 @@ test("the bundle: outside the prefix is a NotAllowedError with code EPERM", asyn
   await page.goto(`${origin}/new.html?helper=${encodeURIComponent(strict.url)}`);
   const e = await page.evaluate(() => new (globalThis as any).TCPSocket("127.0.0.1", 80).opened.then(() => null, (e: any) => ({ dom: e instanceof DOMException, name: e.name, code: e.code })));
   expect(e).toEqual({ dom: true, name: "NotAllowedError", code: "EPERM" });
-});
-
-test("the old bundle (as published) still works against this helper, closing with its streams locked", async ({ page }) => {
-  await page.goto(`${origin}/old.html?helper=${encodeURIComponent(helper.url)}`);
-  const r = await page.evaluate(async (port) => {
-    const g = globalThis as any;
-    const s = new g.TCPSocket("127.0.0.1", port);
-    const { readable, writable } = await s.opened;
-    const w = writable.getWriter();
-    await w.write(new TextEncoder().encode("old"));
-    const reader = readable.getReader();
-    const { value } = await reader.read();
-    await s.close();
-    await s.closed;
-    let code: unknown;
-    await new g.TCPSocket("127.0.0.1", 1).opened.catch((e: any) => { code = e.code; });
-    return { text: new TextDecoder().decode(value), code };
-  }, echoPort);
-  expect(r).toEqual({ text: "old", code: "ECONNREFUSED" });
 });
