@@ -5,7 +5,7 @@ import { newWebSocketRpcSession } from "capnweb";
 import { track } from "./helpers.js";
 
 // vite-node handles the .js→.ts import remapping that the whole module graph relies on
-const VITE_NODE = resolve(process.cwd(), "node_modules/.bin/vite-node");
+const VITE_NODE = resolve(import.meta.dirname, "../../../node_modules/.bin/vite-node");
 
 describe("CLI", () => {
   it("starts a server that answers ping", async () => {

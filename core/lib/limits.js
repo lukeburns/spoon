@@ -51,7 +51,7 @@ const defaults = {
 }
 
 // SPOON_CORE_FILTER=off      no inbound filter at all, to compare the two designs
-// SPOON_CORE_GROUP_IDLE_MS   so that dev/loop.sh need not wait a minute and a half
+// SPOON_CORE_GROUP_IDLE_MS   so that a check need not wait a minute and a half
 function limits (env = process.env) {
   const out = { ...defaults }
   if (env.SPOON_CORE_FILTER === 'off') out.FILTER = 0

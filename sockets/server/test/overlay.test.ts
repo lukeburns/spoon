@@ -1,6 +1,6 @@
 // Overlay mode against a fake spoon-core daemon. The fake hands every origin the
 // address ::1, so that real sockets can bind it here; the loop in spoon's
-// overlay/core/dev/loop.sh runs the same code against the real daemon.
+// No daemon here: a stand-in answers for it.
 import { describe, it, expect } from "vitest";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { createServer as createTcpServer, type AddressInfo } from "node:net";

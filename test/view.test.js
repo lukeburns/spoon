@@ -15,13 +15,13 @@ test('what is open, who is there, and each site', (t) => {
     ...quiet,
     filter: { open: [{ proto: 'tcp', port: 8080 }], listening: [{ proto: 'tcp', port: 80 }, { proto: 'tcp', port: 8080 }, { proto: 'udp', port: 65131 }] },
     peers: [{ address: other, connected: 250 }],
-    contexts: [{ label: 'web:~x', origin: 'http://localhost:8010', address: other, open: [], listening: [{ proto: 'tcp', port: 7000 }], peers: [{}] }]
+    contexts: [{ label: 'web:~x', origin: 'http://localhost:8010', address: other, open: [], listening: [{ proto: 'tcp', port: 7000 }, { proto: 'tcp', port: 7001 }], peers: [{}] }]
   }).join('\n')
   t.ok(/tcp 80 +a program is listening/.test(text))
   t.ok(/tcp 8080 +opened/.test(text))
   t.absent(text.includes('65131'), 'a port only for sending is not shown')
   t.ok(text.includes(other + ' ') && text.includes('4 min'))
-  t.ok(/http:\/\/localhost:8010\n.*tcp 7000 {2}1 peer/.test(text))
+  t.ok(/http:\/\/localhost:8010\n.*1 peer {2}tcp 7000 7001/.test(text))
 })
 
 test('a site cannot rewrite the terminal, and no line is wider than it', (t) => {
