@@ -1,11 +1,22 @@
 {
   "name": "spoon",
   "version": "0.0.0",
+  "license": "0BSD",
   "private": true,
   "description": "An address for every computer and every web page, reachable by address alone",
-  "bin": { "spoon": "bin/spoon.js" },
-  "engines": { "node": ">=22" },
-  "workspaces": ["interface", "core", "sockets/protocol", "sockets/server", "sockets/direct-sockets"],
+  "bin": {
+    "spoon": "bin/spoon.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "interface",
+    "core",
+    "sockets/protocol",
+    "sockets/server",
+    "sockets/direct-sockets"
+  ],
   "scripts": {
     "prepare": "npm run build",
     "build": "node sockets/scripts/bundle.mjs sockets/bundle",

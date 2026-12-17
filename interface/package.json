@@ -2,7 +2,7 @@
   "name": "spoon-interface",
   "version": "0.2.0",
   "description": "A tunnel: a network device whose other end is this program (macOS, Linux)",
-  "license": "Apache-2.0",
+  "license": "0BSD",
   "main": "./index.js",
   "exports": {
     ".": "./index.js",

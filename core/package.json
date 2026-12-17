@@ -1,6 +1,7 @@
 {
   "name": "spoon-core",
   "version": "0.0.0",
+  "license": "0BSD",
   "private": true,
   "description": "One address per key, reachable by address alone; groups; ordinary sockets",
   "type": "commonjs",

@@ -1,11 +1,16 @@
 {
   "name": "@sockets/server",
   "version": "0.0.0",
+  "license": "0BSD",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "bin": { "sockets-server": "dist/cli.js" },
+  "bin": {
+    "sockets-server": "dist/cli.js"
+  },
   "exports": {
     ".": {
       "source": "./src/index.ts",
@@ -13,7 +18,9 @@
       "default": "./dist/index.js"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "prepack": "tsc -p tsconfig.build.json"
   },
@@ -22,5 +29,7 @@
     "capnweb": "0.8.0",
     "ws": "^8.18.0"
   },
-  "devDependencies": { "@types/ws": "^8.5.0" }
+  "devDependencies": {
+    "@types/ws": "^8.5.0"
+  }
 }

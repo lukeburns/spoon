@@ -1,5 +1,6 @@
 {
   "name": "@sockets/root",
+  "license": "0BSD",
   "private": true,
   "type": "module",
   "engines": {
