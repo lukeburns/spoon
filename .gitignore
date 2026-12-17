@@ -1,0 +1,8 @@
+node_modules/
+dist/
+/sockets/bundle/
+test-results/
+playwright-report/
+*.tgz
+*.log
+.DS_Store

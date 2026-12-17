@@ -1,0 +1,27 @@
+{
+  "name": "spoon-core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "One address per key, reachable by address alone; groups; ordinary sockets",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "brittle \"test/*.test.js\""
+  },
+  "dependencies": {
+    "@noble/hashes": "^1.8.0",
+    "hypercore-crypto": "^3.6.1",
+    "hyperswarm": "^4.17.0",
+    "sodium-universal": "^5.0.1",
+    "spoon-interface": "*",
+    "z32": "^1.0.0"
+  },
+  "devDependencies": {
+    "@hyperswarm/secret-stream": "^6.9.2",
+    "b4a": "^1.9.1",
+    "brittle": "^3.19.1",
+    "udx-native": "^1.22.3"
+  }
+}

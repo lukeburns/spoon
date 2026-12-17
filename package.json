@@ -1,0 +1,21 @@
+{
+  "name": "spoon",
+  "version": "0.0.0",
+  "private": true,
+  "description": "An address for every computer and every web page, reachable by address alone",
+  "bin": { "spoon": "bin/spoon.js" },
+  "engines": { "node": ">=22" },
+  "workspaces": ["interface", "core", "sockets/protocol", "sockets/server", "sockets/direct-sockets"],
+  "scripts": {
+    "prepare": "npm run build",
+    "build": "node sockets/scripts/bundle.mjs sockets/bundle",
+    "start": "node bin/spoon.js",
+    "test": "brittle \"test/*.test.js\" && npm test -w interface && npm test -w core && npm run --prefix sockets test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "brittle": "^3.19.1",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

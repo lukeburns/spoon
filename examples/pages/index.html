@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hello, sockets</title>
+<style>:root { color-scheme: light dark } body { font: 1.1rem/1.5 system-ui; max-width: 36rem; margin: 15vh auto; padding: 0 1.5rem } pre { white-space: pre-wrap } code { overflow-wrap: anywhere }</style>
+<h1>Hello</h1>
+<p id="said">One moment…</p>
+<pre><code id="try"></code></pre>
+<p id="visits"></p>
+<p><a href="/find/">Find others by a word</a></p>
+<script src="http://[2001:20::1]/direct-sockets.js"></script>
+<script>
+// A page with an address of its own, which says hello to whoever connects to it.
+const say = (text) => { document.getElementById('said').textContent = text }
+async function main () {
+  if (!window.TCPSocket) return say('This computer isn’t running spoon, so this page has no address.')
+  // The address this page had last time, or one made for it now.
+  const address = localStorage.address ||= await TCPServerSocket.generate()
+  const server = new TCPServerSocket(address, { localPort: 7000 })
+  const { readable, localAddress, localPort } = await server.opened
+  say('This page has an address of its own. Say hello to it from a terminal, here or on any computer running spoon:')
+  document.getElementById('try').textContent = `nc ${localAddress} ${localPort}`
+  let visits = 0
+  for await (const visitor of readable) {
+    const { writable } = await visitor.opened
+    const writer = writable.getWriter()
+    await writer.write(new TextEncoder().encode('Hello from a web page.\n'))
+    await writer.close()
+    document.getElementById('visits').textContent = `Visits: ${++visits}`
+  }
+}
+main().catch((err) => say('No address: ' + err.message))
+</script>
+</html>

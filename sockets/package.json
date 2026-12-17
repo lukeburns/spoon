@@ -1,0 +1,17 @@
+{
+  "name": "@sockets/root",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p protocol/tsconfig.build.json && tsc -p server/tsconfig.build.json && tsc -p direct-sockets/tsconfig.build.json",
+    "clean": "rm -rf protocol/dist server/dist direct-sockets/dist",
+    "test": "npm run build && vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "NODE_OPTIONS=--conditions=source playwright test -c direct-sockets/e2e/playwright.config.ts",
+    "bundle": "node scripts/bundle.mjs bundle",
+    "typecheck": "tsc --noEmit -p protocol/tsconfig.typecheck.json && tsc --noEmit -p server/tsconfig.typecheck.json && tsc --noEmit -p direct-sockets/tsconfig.typecheck.json"
+  }
+}

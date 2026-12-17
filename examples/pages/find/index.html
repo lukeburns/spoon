@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>find by a word</title>
+<style>
+  :root { color-scheme: light dark; font: 16px/1.45 system-ui, sans-serif; }
+  body { max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+  code, .addr { font: 0.9em ui-monospace, monospace; overflow-wrap: anywhere; }
+  form { display: flex; gap: 0.5rem; margin: 0.75rem 0; }
+  input { flex: 1; font: inherit; padding: 0.3rem 0.5rem; }
+  button { font: inherit; padding: 0.3rem 0.8rem; }
+  ul { padding-left: 1.2rem; }
+  #error { color: #c33; white-space: pre-wrap; }
+  #log { border-top: 1px solid #8884; margin-top: 1rem; padding-top: 0.5rem; }
+  #log p { margin: 0.2rem 0; }
+  .muted { opacity: 0.65; }
+</style>
+
+<h1>Find others by a word</h1>
+<p class="muted">Uses only the standard <code>UDPSocket</code>. This page has an address of its own, a new one each time it
+joins. Someone in a terminal can be here too: <code>node examples/find.js garden ana</code></p>
+
+<p>This page's address: <span id="me" class="addr muted">(none yet: no socket is open)</span></p>
+
+<form id="join">
+  <input id="word" placeholder="a word, e.g. garden" required>
+  <input id="name" placeholder="your name">
+  <button>Join</button>
+</form>
+<p id="group" class="muted"></p>
+<p id="error" role="alert"></p>
+
+<h2>Heard here</h2>
+<ul id="others"><li class="muted">nobody yet</li></ul>
+
+<form id="say" hidden>
+  <input id="line" placeholder="a line of text to everyone in the group" autocomplete="off">
+  <button>Send</button>
+</form>
+<div id="log"></div>
+
+<script src="http://[2001:20::1]/direct-sockets.js"></script>
+<script src="group.js"></script>
+<script src="page.js"></script>
