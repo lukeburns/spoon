@@ -1,7 +1,7 @@
 // Overlay mode: each page gets an address of its own, a context of the local
-// spoon-core daemon, and its sockets are bound to it. It lasts as long as the page,
-// unless the page asks for one to keep (generate): that comes with a secret, for
-// which the same site is given the same address again. The helper keeps no list: the
+// spoon-core daemon, and its sockets are bound to it. It is let go of with the page,
+// but has a secret, which the site may keep, and for which it is given the same
+// address again. The helper keeps no list: the
 // daemon makes an address from its label, and the label is a hash of site and secret.
 // A socket listening at that exact address is reachable there: the daemon sees it,
 // so nothing need be opened.
@@ -314,7 +314,7 @@ function once(fn: () => Promise<unknown>): Release {
   return () => (p ??= fn().then(() => {}, () => {}));
 }
 
-const unavailable = (address: string) => networkError("EADDRNOTAVAIL", address + " is not an address of this page: use ::, or one made for this site by generate()");
+const unavailable = (address: string) => networkError("EADDRNOTAVAIL", address + " is not an address of this page: use ::, or one this site had before");
 
 /**
  * One page connection's view: its site, fixed by the browser's Origin header, and the
@@ -336,6 +336,11 @@ export class Placement {
     if (!isIPv6(address) || address.includes("%") || typeof secret !== "string" || !/^[\w-]{1,64}$/.test(secret)) return;
     if (this.#held.size >= MAX_HELD) this.#held.delete(this.#held.keys().next().value!);
     this.#held.set(canonical(address), { origin: this.origin, secret });
+  }
+
+  /** The secret of the page's own address, the one `::` gave it. */
+  secretOf(address: string): string | null {
+    return isIPv6(address) && canonical(address) === this.#temporaryAddress ? this.#temporary.secret : null;
   }
 
   /** A new address for this site, and the secret to have it again. */

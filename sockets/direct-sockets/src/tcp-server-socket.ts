@@ -42,6 +42,7 @@ export function makeTcpServerSocket<S>(connection: () => Connection, adopt: (han
       const net = (e: unknown) => fromWire(c.failure(e));
       this.#opened = (async () => {
         const info = await handle.getOpened();
+        if (isUnspecified(address)) await addresses.keep(c, info.localAddress);
         let rc!: ReadableStreamDefaultController<S>;
         const readable = new ReadableStream<S>({
           start(ctl) { rc = ctl; },

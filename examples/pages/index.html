@@ -15,14 +15,14 @@
 const say = (text) => { document.getElementById('said').textContent = text }
 async function main () {
   if (!window.TCPSocket) return say('This computer isn’t running spoon, so this page has no address.')
-  // The address this page had last time. If there is none, or spoon's key has changed since and
-  // the old one is no longer ours, one made now.
+  // The address this page had last time. Without one, or if spoon's key has changed since
+  // and the old one is no longer ours, a new one: `::`.
   const listen = (address) => new TCPServerSocket(address, { localPort: 7000 }).opened
-  const { readable, localAddress, localPort } = await listen(localStorage.address ||= await TCPServerSocket.generate())
-    .catch(async (err) => {
-      if (!err.message.includes('EADDRNOTAVAIL')) throw err
-      return listen(localStorage.address = await TCPServerSocket.generate())
-    })
+  const { readable, localAddress, localPort } = await listen(localStorage.address ?? '::').catch((err) => {
+    if (!err.message.includes('EADDRNOTAVAIL')) throw err
+    return listen('::')
+  })
+  localStorage.address = localAddress
   say('This page has an address of its own. Say hello to it from a terminal, here or on any computer running spoon:')
   document.getElementById('try').textContent = `nc ${localAddress} ${localPort}`
   let visits = 0

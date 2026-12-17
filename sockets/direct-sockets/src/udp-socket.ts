@@ -175,6 +175,7 @@ export function makeUdpSocket(connection: () => Connection, addresses: Addresses
       const net = (e: unknown) => fromWire(c.failure(e));
       this.#opened = (async (): Promise<UDPSocketPageOpenInfo> => {
         const info = await handle.getOpened();
+        if (o.localAddress !== undefined && isUnspecified(o.localAddress)) await addresses.keep(c, info.localAddress);
         const wireReader = info.readable.getReader();
         let cancelled = false;
         const wireWriter = info.writable.getWriter();

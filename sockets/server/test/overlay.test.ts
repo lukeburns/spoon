@@ -275,6 +275,21 @@ describe("overlay mode: whose address", () => {
     expect(new Set(labels(core)).size).toBe(1);
   });
 
+  it("so is one had from ::, for the secret the page may ask for; not for another page's", async () => {
+    const core = await fakeCore({ address: () => "::1" });
+    const server = await helper(core.url);
+    const first = page(server.url, SITE);
+    const { localAddress } = await first.factory.listenTCP("::").getOpened();
+    const secret = await first.factory.secretOf(localAddress);
+    expect(await page(server.url, SITE).factory.secretOf(localAddress)).toBeNull();
+    first.ws.terminate();
+    await until(() => core.of("/api/context/release").length === 1);
+    const again = page(server.url, SITE).factory;
+    await again.adopt(localAddress, secret!);
+    expect((await again.listenTCP(localAddress).getOpened()).localAddress).toBe(localAddress);
+    expect(new Set(labels(core)).size).toBe(1);
+  });
+
   it("without the secret, with a wrong one, or on another site, it is not available", async () => {
     const core = await fakeCore({ address: many() });
     const server = await helper(core.url);

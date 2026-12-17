@@ -13,8 +13,14 @@ async function helper() {
   class Factory extends RpcTarget {
     generate() { said.push(["generate"]); return { address: "2001:2b::" + said.length, secret: "secret" + said.length }; }
     adopt(...a: unknown[]) { said.push(["adopt", ...a]); }
-    listenTCP(a: string) { said.push(["listen", a]); throw new Error("enough"); }
+    listenTCP(a: string, o?: { localPort?: number }) { said.push(["listen", a]); if (o?.localPort !== 4000) throw new Error("enough"); return new Server(); }
+    secretOf(a: string) { return "of " + a; }
     openUDP(o: { localAddress: string }) { said.push(["udp", o.localAddress]); throw new Error("enough"); }
+  }
+  class Server extends RpcTarget {
+    getOpened() { return { localAddress: "2001:2b::aa", localPort: 4000 }; }
+    getClosed() { return new Promise<void>(() => {}); }
+    accept() { return new Promise<null>(() => {}); }
   }
   const wss = new WebSocketServer({ port: 0, host: "127.0.0.1" });
   wss.on("connection", (ws) => { newWebSocketRpcSession(ws as any, new Factory()); });
@@ -50,6 +56,34 @@ describe("generate", () => {
     await tried(new ds.TCPServerSocket("2001:2b::99"));
     await tried(new ds.TCPServerSocket("::"));
     expect(said.slice(2)).toEqual([["listen", "2001:2b::99"], ["listen", "::"]]);
+  });
+
+  it("an address had from :: is one the next page may bind to; :: again is asked for as ever", async () => {
+    const kept = storage();
+    const { said, url } = await helper();
+    const one = createDirectSockets({ url }); done.push(one.close);
+    const { localAddress } = await new one.TCPServerSocket("::", { localPort: 4000 }).opened;
+    await one.UDPSocket.generate(); // another, which must not displace it
+    const next = createDirectSockets({ url }); done.push(next.close);
+    said.length = 0;
+    await tried(new next.TCPServerSocket(localAddress));
+    expect(said).toEqual([["adopt", "2001:2b::aa", "of 2001:2b::aa"], ["listen", "2001:2b::aa"]]);
+    expect([...kept.values()].join()).toContain("2001:2b::aa");
+  });
+
+  it("the least lately used are forgotten, so that a page opened every day does not fill the site's storage", async () => {
+    const kept = storage();
+    const old = Object.fromEntries(Array.from({ length: 1000 }, (_, i) => ["2001:2b::1:" + (i + 1).toString(16), "s" + i]));
+    kept.set("direct-sockets.addresses", JSON.stringify(old));
+    const { url } = await helper();
+    const ds = createDirectSockets({ url }); done.push(ds.close);
+    await tried(new ds.TCPServerSocket("2001:2b::1:1")); // the oldest, used now
+    await new ds.TCPServerSocket("::", { localPort: 4000 }).opened;
+    const now = Object.keys(JSON.parse(kept.get("direct-sockets.addresses")!));
+    expect(now).toHaveLength(1000);
+    expect(now).toContain("2001:2b::1:1");
+    expect(now).not.toContain("2001:2b::1:2");
+    expect(now.at(-1)).toBe("2001:2b::aa");
   });
 
   it("where the site may store nothing, the address is good while the page is", async () => {

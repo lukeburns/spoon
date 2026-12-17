@@ -72,6 +72,8 @@ export interface TCPServerSocketOpenInfo {
 export interface SocketFactory {
   /** Overlay mode: a new address for the page's site, and the secret to have it again. */
   generate(): Promise<{ address: string; secret: string }>;
+  /** The secret of the address `::` is for this page; null for any other. */
+  secretOf(address: string): string | null;
   adopt(address: string, secret: string): void;
   connectTCP(remoteAddress: string, remotePort: number, options?: TCPSocketOptions): TcpSocketHandle;
   openUDP(options?: UDPSocketOptions): UdpSocketHandle;

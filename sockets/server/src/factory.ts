@@ -37,7 +37,10 @@ export class SocketFactory extends RpcTarget {
     return this.#place.generate();
   }
 
-  /** The secret of an address made for this site before, shown ahead of binding to it. */
+  /** The secret of the address `::` is for this page, to have it again; null for any other. */
+  secretOf(address: string): string | null { return this.#place?.secretOf(address) ?? null; }
+
+  /** The secret of an address this site had before, shown ahead of binding to it. */
   adopt(address: string, secret: string): void { this.#place?.adopt(address, secret); }
 
   // Overlay mode: each socket counts as one at its address, until it closes; and
