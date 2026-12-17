@@ -17,7 +17,7 @@ const os = require('os')
 const path = require('path')
 const http = require('http')
 const { spawn, spawnSync } = require('child_process')
-const { view, portOf } = require('../lib/view')
+const { view, portOf, HELLO } = require('../lib/view')
 
 const ROOT = path.join(__dirname, '..')
 const PORT = Number(process.env.SPOON_PORT || 7300)
@@ -115,11 +115,14 @@ function copy (text) {
   process.stdout.write('\x1b]52;c;' + Buffer.from(text).toString('base64') + '\x07') // asks the terminal to
 }
 
+// In the browser. This program is not root, and neither is what it opens.
+const browse = (url) => spawn(process.platform === 'darwin' ? 'open' : 'xdg-open', [url], { stdio: 'ignore', detached: true }).on('error', () => {}).unref()
+
 function show ({ joined, quit }) {
   const { stdin, stdout } = process
   let s = null; let message = ''; let ask = null; let drawn = ''
   const draw = () => {
-    const lines = view(s, { width: stdout.columns || 80, message, ask, joined }).slice(0, stdout.rows || 24)
+    const lines = view(s, { width: stdout.columns || 80, message, ask, joined, links: true }).slice(0, stdout.rows || 24)
     const text = '\x1b[H' + lines.map((l) => l + '\x1b[K').join('\r\n') + '\x1b[J'
     if (text !== drawn) stdout.write(drawn = text)
   }
@@ -143,6 +146,7 @@ function show ({ joined, quit }) {
     if (typed[0] === '\x1b') { ask = null; return draw() } // Esc, and the arrows, which do nothing
     if (!ask) {
       if (typed === 'q') return quit()
+      if (typed === 'h') { browse(HELLO); message = 'opening ' + HELLO }
       if (typed === 'c' && s) { copy(s.address); message = 'copied ' + s.address }
       if (Object.hasOwn(questions, typed)) { message = ''; ask = { ...questions[typed], typed: '' } }
       return draw()

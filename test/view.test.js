@@ -1,5 +1,5 @@
 const test = require('brittle')
-const { view, portOf } = require('../lib/view')
+const { view, portOf, HELLO } = require('../lib/view')
 
 const me = '2001:2b:be1d:f89d:1c38:8cfc:7f91:44e2'
 const other = '2001:2b:fb7b:d572:fe3d:2b0e:226a:855b'
@@ -28,6 +28,14 @@ test('a site cannot rewrite the terminal, and no line is wider than it', (t) => 
   const lines = view({ ...quiet, contexts: [{ label: 'x', origin: 'http://a\x1b[2J\r\n' + 'b'.repeat(300), address: me }] }, { width: 60, message: 'no\x1b]0;x\x07' })
   t.absent(/[\u0000-\u001f]/.test(lines.join('')))
   t.ok(lines.every((l) => l.length <= 60))
+})
+
+test('links: the hello page and web sites, whole even when cut short, and nothing else', (t) => {
+  const long = 'http://' + 'b'.repeat(80) + '.localhost'
+  const s = { ...quiet, contexts: [long, 'file:///etc/passwd', 'javascript:alert(1)', 'http://a\x1b]8;;http://evil\x07'].map((origin) => ({ origin, address: me })) }
+  const text = view(s, { width: 60, links: true }).join('\n')
+  t.alike([...text.matchAll(/\x1b\]8;;([^\x07\x1b]+)\x1b\\/g)].map((m) => m[1]), [HELLO, long + '/'])
+  t.is(text.replace(/\x1b\]8;;[^\x1b]*\x1b\\/g, ''), view(s, { width: 60 }).join('\n'), 'and they take no room')
 })
 
 test('no answer yet', (t) => t.ok(view(null, { message: 'starting' }).join('\n').includes('not answering')))
