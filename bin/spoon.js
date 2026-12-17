@@ -11,7 +11,7 @@
 // It runs two programs. The network (core/) makes a tunnel, so it needs root: sudo asks
 // for your password. The page helper (sockets/) gives web pages their sockets, and is
 // never root. SPOON_PORT (7300) and SPOON_HELPER_PORT (7100) are where they answer, on
-// this computer only; SPOON_HOME (~/.spoon-core) keeps the key your address is made from.
+// this computer only; SPOON_HOME (~/.spoon) keeps the key your address is made from.
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
@@ -22,7 +22,7 @@ const { view, portOf, HELLO } = require('../lib/view')
 const ROOT = path.join(__dirname, '..')
 const PORT = Number(process.env.SPOON_PORT || 7300)
 const HELPER_PORT = Number(process.env.SPOON_HELPER_PORT || 7100)
-const HOME = process.env.SPOON_HOME || path.join(os.homedir(), '.spoon-core')
+const HOME = process.env.SPOON_HOME || path.join(os.homedir(), '.spoon')
 const FAKE = process.env.SPOON_CORE_TUNNEL === 'fake' // no tunnel and no root, for the tests
 const HELPER = path.join(ROOT, 'sockets/bundle/helper.mjs')
 

@@ -2,7 +2,7 @@
 'use strict'
 // The daemon. `spoon` (../../bin/spoon.js) starts it, as root: it opens a tunnel.
 //
-//   SPOON_CORE_HOME (~/.spoon-core)   holds the key, and so this machine's address
+//   SPOON_CORE_HOME (~/.spoon)   holds the key, and so this machine's address
 //   SPOON_CORE_PORT (7300)            the API, on 127.0.0.1
 //   SPOON_CORE_HELPER (7100)          where the page helper listens, for http://[2001:20::1]/
 //   SPOON_CORE_OPEN=tcp:8080,udp:42   ports opened at start
@@ -29,7 +29,7 @@ const FAKE = env.SPOON_CORE_TUNNEL === 'fake'
 const log = (text) => console.log(text)
 
 async function main () {
-  const keyPair = loadKeyPair(env.SPOON_CORE_HOME || path.join(os.homedir(), '.spoon-core'))
+  const keyPair = loadKeyPair(env.SPOON_CORE_HOME || path.join(os.homedir(), '.spoon'))
   const address = a.format(a.addressFromKey(keyPair.publicKey))
   const tunnel = FAKE ? fakeTunnel() : await openTunnel(address, limits.MTU, log)
   tunnel.on('error', (err) => log('tunnel: ' + err.message))
