@@ -25,7 +25,7 @@
     "capnweb": "0.8.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.61.1",
+    "@playwright/test": "1.61.1",
     "@sockets/server": "*",
     "esbuild": "^0.21.5",
     "ws": "^8.18.0"
